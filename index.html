@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo Secreto</title>
+<style>
+  :root{
+    --bg:#f6f1e7; --card:#fffdf8; --ink:#1f2a24; --muted:#6b756e;
+    --green:#1f5a41; --green-d:#16432f; --red:#b3392f; --line:#e3dccd; --gold:#c49a3a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  .wrap{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+  header{text-align:center;margin-bottom:22px}
+  header .mark{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--red);font-family:system-ui,sans-serif;font-weight:600}
+  h1{font-size:38px;margin:6px 0 4px;font-weight:700;color:var(--green-d)}
+  header p{margin:0;color:var(--muted);font-family:system-ui,sans-serif;font-size:15px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+  h2{font-size:21px;margin:0 0 6px;color:var(--green-d)}
+  .hint{font-family:system-ui,sans-serif;font-size:14px;color:var(--muted);margin:0 0 12px}
+  label{display:block;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;margin:16px 0 6px;color:var(--ink)}
+  label span{font-weight:400;color:var(--muted)}
+  textarea,input[type=text]{width:100%;font:15px/1.45 system-ui,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+  textarea:focus,input:focus{outline:2px solid var(--green);outline-offset:1px}
+  textarea{resize:vertical}
+  .btn{font:600 15px system-ui,sans-serif;border:0;border-radius:9px;padding:12px 18px;cursor:pointer;background:var(--green);color:#fff}
+  .btn:hover{background:var(--green-d)}
+  .btn.red{background:var(--red)}
+  .btn.ghost{background:transparent;color:var(--green);border:1px solid var(--green);padding:8px 12px;font-size:13px}
+  .btn.ghost.ok{background:var(--green);color:#fff}
+  a.btn{text-decoration:none;display:inline-block}
+  .btn.wa{background:#1f8f55;color:#fff;padding:8px 12px;font-size:13px;border:1px solid #1f8f55}
+  .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .btn.block{display:block;width:100%;margin-top:18px}
+  .link{background:none;border:0;color:var(--green);font:14px system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+  .foot{text-align:center;margin-top:18px}
+  .err{font:14px system-ui,sans-serif;color:var(--red);margin:12px 0 0;min-height:1em}
+  .hidden{display:none!important}
+  .row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .row:last-child{border-bottom:0}
+  .row .nm{font-size:17px;font-weight:700}
+  .row textarea{margin-top:8px;font-size:13px;flex-basis:100%}
+  .note{font:13.5px/1.5 system-ui,sans-serif;background:#f3ecd9;border-left:3px solid var(--gold);padding:10px 12px;border-radius:6px;margin:14px 0 6px;color:#4d4530}
+  .reveal{text-align:center;padding:10px 0 4px}
+  .reveal .hello{font-size:20px;margin:0 0 4px}
+  .reveal .sub{font:14px system-ui,sans-serif;color:var(--muted);margin:0 0 18px}
+  .gift{border:2px dashed var(--gold);border-radius:14px;padding:26px 14px;margin:0 0 6px;background:#fffaf0}
+  .gift .who{font-size:34px;font-weight:700;color:var(--red);word-break:break-word}
+  .gift .lbl{font:12px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .info{font:14px system-ui,sans-serif;color:var(--ink);margin-top:14px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark">Sorteio</div>
+    <h1>Amigo Secreto</h1>
+    <p id="tagline">Cada pessoa vê apenas o nome que tirou.</p>
+  </header>
+
+  <!-- PARTICIPANTE -->
+  <section id="vReveal" class="card">
+    <div id="askCode">
+      <h2>Descobrir meu amigo secreto</h2>
+      <p class="hint">Digite ou cole o código que você recebeu do organizador.</p>
+      <input type="text" id="codeIn" placeholder="Ex.: K7QM-2XPA-9D" autocomplete="off" spellcheck="false">
+      <button class="btn block" id="btnOpen">Continuar</button>
+      <p class="err" id="errCode"></p>
+    </div>
+    <div id="result" class="reveal hidden">
+      <p class="hello">Seu resultado está pronto.</p>
+      <p class="sub">Confira se ninguém está olhando a sua tela.</p>
+      <button class="btn red" id="btnReveal">Revelar meu amigo secreto</button>
+      <div id="gift" class="gift hidden">
+        <div class="lbl">Você tirou</div>
+        <div class="who" id="rTo"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORGANIZADOR -->
+  <section id="vOrg" class="card hidden">
+    <div id="orgLogin">
+      <h2>Área do organizador</h2>
+      <p class="hint">Digite a senha para montar o sorteio.</p>
+      <input type="password" id="pass" placeholder="Senha" autocomplete="off">
+      <button class="btn block" id="btnLogin">Entrar</button>
+      <p class="err" id="errLogin"></p>
+    </div>
+    <div id="orgForm" class="hidden">
+      <h2>Organizar o sorteio</h2>
+      <p class="hint">O sorteio é feito aqui, uma única vez. Cada participante recebe um código pessoal que revela só o nome dele.</p>
+
+      <label for="names">Participantes <span>(um por linha, mínimo 3 · WhatsApp opcional depois da vírgula)</span></label>
+      <textarea id="names" rows="7" placeholder="Ana, 42 99999-0000&#10;Bruno&#10;Carla, 42 98888-0000"></textarea>
+
+      <label for="rules">Quem não pode tirar quem <span>(opcional, um par por linha)</span></label>
+      <textarea id="rules" rows="2" placeholder="Ana, Bruno"></textarea>
+
+      <label for="info">Recado para todos <span>(opcional: valor, data, local)</span></label>
+      <input type="text" id="info" placeholder="Presente até R$ 80 · revelação dia 18/12">
+
+      <label for="link">Link desta página <span>(o endereço onde ela está publicada)</span></label>
+      <input type="text" id="link" placeholder="https://..." spellcheck="false">
+
+      <button class="btn block" id="btnDraw">Sortear</button>
+      <p class="err" id="errOrg"></p>
+    </div>
+
+    <div id="orgOut" class="hidden">
+      <h2>Sorteio feito</h2>
+      <p class="hint">Envie a mensagem de cada pessoa só para ela, pelo botão do WhatsApp ou copiando o texto.</p>
+      <div id="list"></div>
+      <div class="note">Os códigos não ficam guardados em lugar nenhum. Envie todos antes de fechar esta página. Se sortear de novo, reenvie para <strong>todos</strong>, senão os resultados se misturam.</div>
+      <button class="link" id="btnAgain">Voltar e sortear de novo</button>
+    </div>
+  </section>
+
+  <div class="foot"><button class="link" id="btnSwitch">Organizador</button></div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var ABC = "abcdefghijkmnpqrstuvwxyz23456789"; // 32 símbolos, sem l e o
+
+  /* ---------- código pessoal (ofuscado, não fica legível no link) ---------- */
+  function encode(name){
+    var data = new TextEncoder().encode(name), sum = 0, i;
+    for (i = 0; i < data.length; i++) sum = (sum + data[i] * (i + 1)) & 255;
+    var k = new Uint8Array(1); crypto.getRandomValues(k);
+    var out = new Uint8Array(data.length + 2); out[0] = k[0]; out[1] = sum ^ k[0] ^ 0xA5;
+    for (i = 0; i < data.length; i++) out[i + 2] = data[i] ^ k[0] ^ ((i * 31 + 7) & 255);
+    var bits = 0, val = 0, s = "";
+    for (i = 0; i < out.length; i++){
+      val = (val << 8) | out[i]; bits += 8;
+      while (bits >= 5){ s += ABC[(val >>> (bits - 5)) & 31]; bits -= 5; }
+      val &= (1 << bits) - 1;
+    }
+    if (bits > 0) s += ABC[(val << (5 - bits)) & 31];
+    return s;
+  }
+  function pretty(code){ return code.toUpperCase().replace(/(.{4})(?=.)/g, "$1-"); }
+  function decode(code){
+    try{
+      var clean = String(code).toLowerCase().split("").filter(function(c){ return ABC.indexOf(c) >= 0; });
+      var bytes = [], bits = 0, val = 0;
+      clean.forEach(function(c){
+        val = (val << 5) | ABC.indexOf(c); bits += 5;
+        if (bits >= 8){ bytes.push((val >>> (bits - 8)) & 255); bits -= 8; }
+        val &= (1 << bits) - 1;
+      });
+      if (bytes.length < 3) return null;
+      var k = bytes[0], data = new Uint8Array(bytes.length - 2), sum = 0;
+      for (var i = 0; i < data.length; i++){
+        data[i] = bytes[i + 2] ^ k ^ ((i * 31 + 7) & 255);
+        sum = (sum + data[i] * (i + 1)) & 255;
+      }
+      if ((sum ^ k ^ 0xA5) !== bytes[1]) return null;
+      var txt = new TextDecoder("utf-8", {fatal:true}).decode(data);
+      return txt.trim() ? txt : null;
+    }catch(e){ return null; }
+  }
+
+  /* ---------- sorteio ---------- */
+  function norm(s){ return s.trim().toLowerCase(); }
+  function shuffle(a){
+    for (var i = a.length - 1; i > 0; i--){
+      var r = new Uint32Array(1); crypto.getRandomValues(r);
+      var j = r[0] % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function draw(names, banned){
+    var n = names.length, idx = names.map(function(_, i){ return i; });
+    for (var t = 0; t < 5000; t++){
+      var p = shuffle(idx.slice()), ok = true;
+      for (var i = 0; i < n; i++){
+        if (p[i] === i || banned[i + ">" + p[i]]){ ok = false; break; }
+      }
+      if (ok) return p;
+    }
+    return null;
+  }
+
+  /* ---------- organizador ---------- */
+  function save(){
+    try{ localStorage.setItem("as_form", JSON.stringify({n:$("names").value, r:$("rules").value, i:$("info").value, l:$("link").value})); }catch(e){}
+  }
+  function load(){
+    try{
+      var d = JSON.parse(localStorage.getItem("as_form") || "null");
+      if (d){ $("names").value = d.n || ""; $("rules").value = d.r || ""; $("info").value = d.i || ""; $("link").value = d.l || ""; }
+    }catch(e){}
+  }
+
+  $("btnDraw").addEventListener("click", function(){
+    var err = $("errOrg"); err.textContent = "";
+    var phones = [];
+    var names = $("names").value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean).map(function(l){
+      var m = l.split(/[,;]/), ph = (m[1] || "").replace(/\D/g, "");
+      if (ph.length === 10 || ph.length === 11) ph = "55" + ph;
+      phones.push(ph); return m[0].trim();
+    });
+    if (names.some(function(n){ return !n; })){ err.textContent = "Há uma linha sem nome na lista de participantes."; return; }
+    if (names.length < 3){ err.textContent = "Informe pelo menos 3 participantes."; return; }
+    var seen = {};
+    for (var i = 0; i < names.length; i++){
+      if (seen[norm(names[i])]){ err.textContent = 'O nome "' + names[i] + '" está repetido. Diferencie com sobrenome.'; return; }
+      seen[norm(names[i])] = true;
+    }
+    var banned = {}, lines = $("rules").value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+    for (i = 0; i < lines.length; i++){
+      var parts = lines[i].split(/[,;]/).map(norm).filter(Boolean);
+      if (parts.length !== 2){ err.textContent = 'Restrição inválida: "' + lines[i] + '". Use o formato: Ana, Bruno'; return; }
+      var a = names.map(norm).indexOf(parts[0]), b = names.map(norm).indexOf(parts[1]);
+      if (a < 0 || b < 0){ err.textContent = 'Restrição "' + lines[i] + '": nome não está na lista de participantes.'; return; }
+      banned[a + ">" + b] = true; banned[b + ">" + a] = true;
+    }
+    var p = draw(names, banned);
+    if (!p){ err.textContent = "Não foi possível sortear com essas restrições. Remova alguma e tente de novo."; return; }
+    save();
+
+    var info = $("info").value.trim(), link = $("link").value.trim().split("#")[0];
+    var list = $("list"); list.innerHTML = "";
+    names.forEach(function(name, k){
+      var code = encode(names[p[k]]);
+      var msg = "Oi, " + name + "! Saiu o sorteio do nosso amigo secreto 🎁\n" +
+        (info ? info + "\n" : "") +
+        (link ? "Veja quem você tirou: " + link + "#" + code + "\n" : "Abra a página do sorteio e digite o seu código.\n") +
+        "Só você deve abrir.\n\nSeu código: " + pretty(code);
+      var row = document.createElement("div"); row.className = "row";
+      var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = name;
+      var acts = document.createElement("div"); acts.className = "acts";
+      var wa = document.createElement("a"); wa.className = "btn wa"; wa.target = "_blank"; wa.rel = "noopener";
+      wa.href = "https://wa.me/" + phones[k] + "?text=" + encodeURIComponent(msg);
+      wa.textContent = phones[k] ? "Enviar no WhatsApp" : "WhatsApp (escolher contato)";
+      var bt = document.createElement("button"); bt.className = "btn ghost"; bt.textContent = "Copiar mensagem";
+      var ta = document.createElement("textarea"); ta.className = "hidden"; ta.rows = 5; ta.readOnly = true; ta.value = msg;
+      bt.addEventListener("click", function(){
+        var done = function(){ bt.textContent = "Copiado ✓"; bt.classList.add("ok"); };
+        var manual = function(){ ta.classList.remove("hidden"); ta.focus(); ta.select(); bt.textContent = "Selecione e copie abaixo"; };
+        try{ navigator.clipboard.writeText(msg).then(done, manual); }catch(e){ manual(); }
+      });
+      acts.appendChild(wa); acts.appendChild(bt); row.appendChild(nm); row.appendChild(acts); row.appendChild(ta); list.appendChild(row);
+    });
+    $("orgForm").classList.add("hidden"); $("orgOut").classList.remove("hidden");
+  });
+
+  $("btnAgain").addEventListener("click", function(){
+    $("orgOut").classList.add("hidden"); $("orgForm").classList.remove("hidden"); $("list").innerHTML = "";
+  });
+
+  /* ---------- participante ---------- */
+  function openCode(code){
+    var d = decode(code);
+    if (!d){ $("errCode").textContent = "Código inválido. Confira as letras e os números e tente de novo."; return false; }
+    $("rTo").textContent = d;
+    $("gift").classList.add("hidden"); $("btnReveal").classList.remove("hidden");
+    $("askCode").classList.add("hidden"); $("result").classList.remove("hidden");
+    return true;
+  }
+  $("btnOpen").addEventListener("click", function(){ $("errCode").textContent = ""; openCode($("codeIn").value); });
+  $("codeIn").addEventListener("keydown", function(e){ if (e.key === "Enter") $("btnOpen").click(); });
+  $("btnReveal").addEventListener("click", function(){
+    $("btnReveal").classList.add("hidden"); $("gift").classList.remove("hidden");
+  });
+
+  /* ---------- senha do organizador (barreira simples, não é segurança real) ---------- */
+  var PASS_HASH = "1uedwg8xqa6";
+  function hash(str){
+    var h1 = 0xdeadbeef ^ 7, h2 = 0x41c6ce57 ^ 7;
+    for (var i = 0, ch; i < str.length; i++){ ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  function unlock(){ $("orgLogin").classList.add("hidden"); $("orgForm").classList.remove("hidden"); }
+  $("btnLogin").addEventListener("click", function(){
+    if (hash($("pass").value.trim()) === PASS_HASH){
+      try{ sessionStorage.setItem("as_ok", "1"); }catch(e){}
+      $("pass").value = ""; $("errLogin").textContent = ""; unlock();
+    } else { $("errLogin").textContent = "Senha incorreta."; }
+  });
+  $("pass").addEventListener("keydown", function(e){ if (e.key === "Enter") $("btnLogin").click(); });
+  try{ if (sessionStorage.getItem("as_ok") === "1") unlock(); }catch(e){}
+
+  /* ---------- troca de visão ---------- */
+  var org = false;
+  $("btnSwitch").addEventListener("click", function(){
+    org = !org;
+    $("vOrg").classList.toggle("hidden", !org); $("vReveal").classList.toggle("hidden", org);
+    $("btnSwitch").textContent = org ? "Tenho um código para revelar" : "Organizador";
+    if (!org){ $("result").classList.add("hidden"); $("askCode").classList.remove("hidden"); }
+  });
+
+  load();
+  try{
+    if (window.top === window.self && /^https?:$/.test(location.protocol) && !$("link").value)
+      $("link").value = location.origin + location.pathname;
+  }catch(e){}
+  var h = (location.hash || "").replace(/^#/, "");
+  if (h.length >= 5) openCode(h) || ($("errCode").textContent = "");
+})();
+</script>
+</body>
+</html>
